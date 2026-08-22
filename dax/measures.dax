@@ -1,0 +1,256 @@
+// ============================================================
+// Ecommerce Insights Delivery Optimization Analysis
+// DAX Measures & Calculated Columns
+// ============================================================
+// Developed by: Ryadul Seam
+// Data Analytics & Power BI Consultant | Founder of Seam Analytics
+// Project: Unlocking Insights | Ecommerce Sales & Delivery Report
+// ============================================================
+
+
+// ------------------------------------------------------------
+// 1. BASE MEASURES
+// ------------------------------------------------------------
+
+Total Sales = 
+SUM(ecommerce_data[sales_per_order])
+
+Total Profit = 
+SUM(ecommerce_data[profit_per_order])
+
+Total Quantity = 
+SUM(ecommerce_data[order_quantity])
+
+Total Profit Margin = 
+DIVIDE([Total Profit], [Total Sales])
+
+
+// ------------------------------------------------------------
+// 2. YEAR-TO-DATE (YTD) MEASURES
+// ------------------------------------------------------------
+
+YTD Sales = 
+TOTALYTD([Total Sales], 'Custom Calendar'[Date])
+
+YTD Profit = 
+TOTALYTD([Total Profit], 'Custom Calendar'[Date])
+
+YTD Quantity = 
+TOTALYTD([Total Quantity], 'Custom Calendar'[Date])
+
+YTD Profit Margin = 
+TOTALYTD([Total Profit Margin], 'Custom Calendar'[Date])
+
+
+// ------------------------------------------------------------
+// 3. PREVIOUS YEAR-TO-DATE (PYTD) MEASURES
+// ------------------------------------------------------------
+
+PYTD Sales = 
+CALCULATE(
+    [Total Sales],
+    SAMEPERIODLASTYEAR('Custom Calendar'[Date])
+)
+
+PYTD Profit = 
+CALCULATE(
+    [Total Profit],
+    SAMEPERIODLASTYEAR('Custom Calendar'[Date])
+)
+
+PYTD Quantity = 
+CALCULATE(
+    [Total Quantity],
+    SAMEPERIODLASTYEAR('Custom Calendar'[Date])
+)
+
+PYTD Profit Margin = 
+CALCULATE(
+    [Total Profit Margin],
+    SAMEPERIODLASTYEAR('Custom Calendar'[Date])
+)
+
+
+// ------------------------------------------------------------
+// 4. YEAR-OVER-YEAR (YOY) MEASURES
+// ------------------------------------------------------------
+
+YOY Sales = 
+([YTD Sales] - [PYTD Sales]) / [PYTD Sales]
+
+YOY Profit = 
+([YTD Profit] - [PYTD Profit]) / [PYTD Profit]
+
+YOY Quantity = 
+([YTD Quantity] - [PYTD Quantity]) / [PYTD Quantity]
+
+YOY Profit Margin = 
+([YTD Profit Margin] - [PYTD Profit Margin]) / [PYTD Profit Margin]
+
+
+// ------------------------------------------------------------
+// 5. MONTH-TO-DATE (MTD) MEASURES
+// ------------------------------------------------------------
+
+MTD Sales = 
+TOTALMTD([Total Sales], 'Custom Calendar'[Date])
+
+MTD Profit = 
+TOTALMTD([Total Profit], 'Custom Calendar'[Date])
+
+MTD Quantity = 
+TOTALMTD([Total Quantity], 'Custom Calendar'[Date])
+
+MTD Profit Margin = 
+TOTALMTD([Total Profit Margin], 'Custom Calendar'[Date])
+
+
+// ------------------------------------------------------------
+// 6. PREVIOUS MONTH-TO-DATE (PMTD) MEASURES
+// ------------------------------------------------------------
+
+PMTD Sales = 
+CALCULATE(
+    [Total Sales],
+    DATESMTD(DATEADD('Custom Calendar'[Date].[Date], -1, MONTH))
+)
+
+PMTD Profit = 
+CALCULATE(
+    [Total Profit],
+    DATESMTD(DATEADD('Custom Calendar'[Date].[Date], -1, MONTH))
+)
+
+PMTD Quantity = 
+CALCULATE(
+    [Total Quantity],
+    DATESMTD(DATEADD('Custom Calendar'[Date].[Date], -1, MONTH))
+)
+
+PMTD Profit Margin = 
+CALCULATE(
+    [Total Profit Margin],
+    DATESMTD(DATEADD('Custom Calendar'[Date].[Date], -1, MONTH))
+)
+
+
+// ------------------------------------------------------------
+// 7. MONTH-OVER-MONTH (MOM) MEASURES
+// ------------------------------------------------------------
+
+MoM Sales = 
+IF(
+    ISBLANK([PMTD Sales]) || [PMTD Sales] = 0,
+    BLANK(),  // or "No Previous Month Data"
+    DIVIDE([MTD Sales] - [PMTD Sales], [PMTD Sales])
+)
+
+MoM Profit = 
+IF(
+    ISBLANK([PMTD Profit]) || [PMTD Profit] = 0,
+    BLANK(),  // or "No Previous Month Data"
+    DIVIDE([MTD Profit] - [PMTD Profit], [PMTD Profit])
+)
+
+MoM Quantity = 
+IF(
+    ISBLANK([PMTD Quantity]) || [PMTD Quantity] = 0,
+    BLANK(),  // or "No Previous Month Data"
+    DIVIDE([MTD Quantity] - [PMTD Quantity], [PMTD Quantity])
+)
+
+MoM Profit Margin = 
+IF(
+    ISBLANK([PMTD Profit Margin]) || [PMTD Profit Margin] = 0,
+    BLANK(),  // or "No Previous Month Data"
+    DIVIDE([MTD Profit Margin] - [PMTD Profit Margin], [PMTD Profit Margin])
+)
+
+
+// ------------------------------------------------------------
+// 8. ICONS (TREND INDICATORS)
+// ------------------------------------------------------------
+
+Sales Icon = 
+VAR positive_icon = UNICHAR(9650)
+VAR negative_icon = UNICHAR(9660)
+VAR result = IF([YOY Sales] > 0, positive_icon, negative_icon)
+RETURN result
+
+Profit Icon = 
+VAR positive_icon = UNICHAR(9650)
+VAR negative_icon = UNICHAR(9660)
+VAR result = IF([YOY Profit] > 0, positive_icon, negative_icon)
+RETURN result
+
+Quantity Icon = 
+VAR positive_icon = UNICHAR(9650)
+VAR negative_icon = UNICHAR(9660)
+VAR result = IF([YOY Quantity] > 0, positive_icon, negative_icon)
+RETURN result
+
+Profit Margin Icon = 
+VAR positive_icon = UNICHAR(9650)
+VAR negative_icon = UNICHAR(9660)
+VAR result = IF([YOY Profit Margin] > 0, positive_icon, negative_icon)
+RETURN result
+
+Trend = 
+VAR positive_icon = UNICHAR(9650)
+VAR negative_icon = UNICHAR(9660)
+VAR result = IF([YOY Sales] > 0, positive_icon, negative_icon)
+RETURN result
+
+
+// ------------------------------------------------------------
+// 9. SHAPE / CONDITIONAL COLORS (YOY)
+// ------------------------------------------------------------
+
+YOY Sales Shape Color = 
+IF([YOY Sales] > 0, "G", "R")
+
+YOY Profit Shape Color = 
+IF([YOY Profit] > 0, "G", "R")
+
+YOY Quantity Shape Color = 
+IF([YOY Quantity] > 0, "G", "R")
+
+YOY Profit Margin Shape Color = 
+IF([YOY Profit Margin] > 0, "G", "R")
+
+
+// ------------------------------------------------------------
+// 10. SHAPE / CONDITIONAL COLORS (MOM)
+// ------------------------------------------------------------
+
+Color of MOM KPI Sales = 
+IF([MoM Sales] > 0, "G", "R")
+
+Color of MOM KPI Profit = 
+IF([MoM Profit] > 0, "G", "R")
+
+Color of MOM KPI Quantity = 
+IF([MoM Quantity] > 0, "G", "R")
+
+Color of MOM KPI Profit Margin = 
+IF([MoM Profit Margin] > 0, "G", "R")
+
+
+// ------------------------------------------------------------
+// 11. CALCULATED TABLES & COLUMNS
+// ------------------------------------------------------------
+
+Custom Calendar = 
+CALENDAR(
+    MIN(ecommerce_data[order_date]),
+    MAX(ecommerce_data[order_date])
+)
+
+Day Name = 
+UPPER(LEFT(ecommerce_data[Order Day], 3))
+
+
+// ============================================================
+// End of DAX Measures & Columns
+// Developed by Ryadul Seam
+// ============================================================
