@@ -1,0 +1,17 @@
+# Environment / secrets
+.env
+*.env
+
+# Power BI (withheld intentionally — see README)
+*.pbix
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
